@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мега-квиз: 7 класс</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .app {
+      background: #1e293b;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .badge { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; padding: 6px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+    .counter { color: #94a3b8; font-size: 14px; font-weight: 600; }
+    .progress-bar { width: 100%; height: 6px; background: #334155; border-radius: 99px; overflow: hidden; margin-bottom: 24px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #ec4899); transition: width 0.3s; }
+    .question { font-size: 20px; line-height: 1.4; margin-bottom: 20px; font-weight: 700; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn { background: #334155; color: #f8fafc; border: 2px solid transparent; border-radius: 14px; padding: 14px 16px; font-size: 16px; text-align: left; cursor: pointer; }
+    .option-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #6ee7b7; }
+    .option-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+    .next-btn, .restart-btn { width: 100%; margin-top: 20px; padding: 15px; border: none; border-radius: 14px; background: linear-gradient(90deg, #6366f1, #8b5cf6); color: white; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .result-screen { text-align: center; padding: 10px 0; }
+    .trophy { font-size: 54px; margin-bottom: 12px; }
+    .score-text { font-size: 18px; color: #cbd5e1; margin: 12px 0 8px; }
+    .rank-text { font-size: 15px; color: #a5b4fc; margin-bottom: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="badge" id="subject">Предмет</div>
+      <div class="counter" id="progress">1 / 2</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div id="quiz-screen">
+      <h2 class="question" id="question-text">Загрузка...</h2>
+      <div class="options" id="options-container"></div>
+      <button class="next-btn hidden" id="next-btn">Дальше →</button>
+    </div>
+
+    <div class="result-screen hidden" id="result-screen">
+      <div class="trophy">🏆</div>
+      <h2>Квиз пройден!</h2>
+      <p class="score-text" id="score-text"></p>
+      <p class="rank-text" id="rank-text"></p>
+      <button class="restart-btn" id="restart-btn">Сыграть ещё раз</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { subject: "Физика", question: "Что было первым", options: ["Яйцо", "Курица", "Мжге", "Адольф"], answer: 0 }, // ← вот эта запятая
+      { subject: "История", question: "Найдан гей?", options: ["Это риторический вопрос!"], answer: 0 },
+      { subject: "Алгебра", question: "Чему равно x² · x⁵?", options: ["x⁷", "x¹⁰", "2x⁷", "x³"], answer: 0 },
+      { subject: "Физика", question: "В чём измеряется сила?", options: ["Джоуль", "Паскаль", "Ньютон", "Ватт"], answer: 2 }
+    ];
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let list = new Array(), idx = 0, score = 0, locked = false;
+    const $ = id => document.getElementById(id);
+
+    function start() {
+      list = shuffle(questions);
+      idx = 0; score = 0;
+      $("result-screen").classList.add("hidden");
+      $("quiz-screen").classList.remove("hidden");
+      show();
+    }
+
+    function show() {
+      locked = false;
+      $("next-btn").classList.add("hidden");
+      const q = list[idx];
+      $("subject").textContent = q.subject;
+      $("progress").textContent = `${idx + 1} / ${list.length}`;
+      $("progress-fill").style.width = `${(idx / list.length) * 100}%`;
+      $("question-text").textContent = q.question;
+
+      const opts = shuffle(q.options.map((t, i) => ({ t, ok: i === q.answer })));
+      $("options-container").innerHTML = "";
+      opts.forEach(o => {
+        const b = document.createElement("button");
+        b.className = "option-btn";
+        b.textContent = o.t;
+        b.dataset.ok = o.ok;
+        b.onclick = () => {
+          if (locked) return;
+          locked = true;
+          if (o.ok) { score++; b.classList.add("correct"); }
+          else {
+            b.classList.add("wrong");
+            document.querySelectorAll(".option-btn").forEach(x => {
+              if (x.dataset.ok === "true") x.classList.add("correct");
+            });
+          }
+          $("next-btn").classList.remove("hidden");
+        };
+        $("options-container").appendChild(b);
+      });
+    }
+
+    $("next-btn").onclick = () => {
+      idx++;
+      idx < list.length ? show() : end();
+    };
+
+    function end() {
+      $("progress-fill").style.width = "100%";
+      $("quiz-screen").classList.add("hidden");
+      $("result-screen").classList.remove("hidden");
+      const p = Math.round((score / list.length) * 100);
+      $("score-text").textContent = `Правильных ответов: ${score} из ${list.length} (${p}%)`;
+      $("rank-text").textContent = p >= 90 ? "Легенда 7 класса! 🔥" : p >= 75 ? "Твёрдая пятёрка! ⭐" : p >= 50 ? "Хороший результат! 👍" : "Стоит повторить параграфы!";
+    }
+
+    $("restart-btn").onclick = start;
+    start();
+  </script>
+</body>
+</html>
