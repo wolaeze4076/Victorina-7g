@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Гараж Тюнинг PRO</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; padding: 12px; }
+    .app { background: #1e293b; width: 100%; max-width: 440px; border-radius: 24px; padding: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .stat { background: #0f172a; padding: 7px 9px; border-radius: 10px; font-weight: 700; font-size: 12px; border: 1px solid #334155; }
+    .money { color: #6ee7b7; font-size: 14px; }
+    .hp { color: #fbbf24; }
+    .icon-btn { background: #334155; border: none; color: white; width: 34px; height: 34px; border-radius: 10px; font-size: 15px; cursor: pointer; }
+    .garage { background: #0f172a; border-radius: 18px; padding: 14px; text-align: center; margin-bottom: 12px; border: 2px solid #3b82f6; transition: 0.3s; }
+    .car-icon { font-size: 54px; display: inline-block; transition: transform 0.1s; }
+    .car-title { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .cond-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 12px; color: #cbd5e1; }
+    .cond-bar { width: 110px; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .cond-fill { height: 100%; background: #10b981; transition: width 0.3s; }
+    .repair-btn { background: #f59e0b; border: none; color: #451a03; font-weight: 800; padding: 4px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; }
+    .log { font-size: 12px; color: #38bdf8; margin-top: 8px; min-height: 16px; font-weight: 600; }
+    .track { background: #0f172a; border-radius: 18px; padding: 14px; margin-bottom: 12px; border: 2px solid #f43f5e; }
+    .lane { background: #1e293b; height: 36px; border-radius: 10px; position: relative; margin-bottom: 8px; overflow: hidden; border-right: 4px dashed #fbbf24; }
+    .racer { position: absolute; left: 4px; top: 3px; font-size: 22px; transition: left 0.08s linear; }
+    .racer-tag { position: absolute; right: 10px; top: 10px; font-size: 11px; color: #94a3b8; font-weight: 700; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .btn { border: none; border-radius: 14px; padding: 13px 8px; font-size: 14px; font-weight: 800; color: white; cursor: pointer; }
+    .btn:active { transform: scale(0.96); }
+    .btn-work { background: linear-gradient(90deg, #2563eb, #4f46e5); }
+    .btn-race { background: linear-gradient(90deg, #db2777, #e11d48); }
+    .btn-nitro { width: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); font-size: 15px; padding: 14px; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
+    .tab { background: #334155; border: none; color: #cbd5e1; padding: 9px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; position: relative; }
+    .tab.active { background: #6366f1; color: white; }
+    .dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; background: #ef4444; border-radius: 50%; }
+    .item { background: #334155; border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .item b { display: block; font-size: 13px; }
+    .item span { font-size: 11px; color: #cbd5e1; }
+    .buy { background: #10b981; border: none; color: #064e3b; font-weight: 800; padding: 7px 10px; border-radius: 9px; cursor: pointer; font-size: 12px; min-width: 72px; }
+    .buy:disabled { background: #475569; color: #94a3b8; }
+    .buy.busy { background: #0284c7; color: #e0f2fe; }
+    .colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .color-btn { padding: 12px; border-radius: 12px; border: 2px solid transparent; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .hidden { display: none; }
+    .reset { width: 100%; background: none; border: none; color: #64748b; font-size: 11px; margin-top: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="stat money" id="money">0 ₽</div>
+      <div class="stat" id="income">+0 ₽/с</div>
+      <div class="stat hp" id="hp">65 л.с.</div>
+      <button class="icon-btn" id="snd-btn">🔊</button>
+    </div>
+
+    <div class="garage" id="garage-box">
+      <div class="car-icon" id="car-icon">🚗</div>
+      <div class="car-title" id="car-name">Ржавая классика</div>
+      <div class="cond-row">
+        <span>Состояние: <b id="cond-txt">100%</b></span>
+        <div class="cond-bar"><div class="cond-fill" id="cond-fill"></div></div>
+        <button class="repair-btn hidden" id="repair-btn">Починить</button>
+      </div>
+      <div class="log" id="log">Готов к тюнингу и гонкам!</div>
+    </div>
+
+    <div class="track hidden" id="track-box">
+      <div class="lane"><div class="racer" id="p-car">🚗</div><div class="racer-tag">ТЫ</div></div>
+      <div class="lane"><div class="racer" id="e-car">🏎️</div><div class="racer-tag" id="e-tag">СОПЕРНИК</div></div>
+      <button class="btn btn-nitro" id="nitro-btn">🔥 ЖМИ НИТРО!</button>
+    </div>
+
+    <div class="actions" id="main-actions">
+      <button class="btn btn-work" id="work-btn">🔧 Гайки (+<span id="work-val">10</span> ₽)</button>
+      <button class="btn btn-race" id="race-btn">🏁 Заезд (<span id="bet-val">50</span> ₽)</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="parts">🔧 Тюнинг</button>
+      <button class="tab" data-tab="staff">👨‍🔧 Персонал</button>
+      <button class="tab" data-tab="tasks" id="tab-tasks">🏆 Задачи</button>
+      <button class="tab" data-tab="paint">🎨 Цвет</button>
+    </div>
+
+    <div id="list-box"></div>
+    <button class="reset" id="reset-btn">Сбросить сохранение</button>
+  </div>
+  <script>
+    const def = {
+      money: 0, wins: 0, cond: 100, color: "#3b82f6",
+      parts: { eng: 0, trb: 0, tir: 0, nos: 0 },
+      staff: { s1: 0, s2: 0, s3: 0 },
+      timers: {}, claimed: []
+    };
+    let st = Object.assign(JSON.parse(JSON.stringify(def)), JSON.parse(localStorage.getItem("garage_v3") || "{}"));
+    let tab = "parts", snd = true, racing = false, pPos = 0, ePos = 0, raceTimer = null, actx = null;
+
+    const parts = [
+      { id: "eng", name: "Двигатель V8", desc: "+30 л.с., +5 ₽/клик", cost: 50, hp: 30, w: 5, time: 5 },
+      { id: "trb", name: "Турбонаддув", desc: "+55 л.с., +10 ₽/клик", cost: 160, hp: 55, w: 10, time: 10 },
+      { id: "tir", name: "Слики (шины)", desc: "+20 л.с., +4 ₽/клик", cost: 90, hp: 20, w: 4, time: 4 },
+      { id: "nos", name: "Баллон Нитро", desc: "+15 л.с., мощнее рывок", cost: 130, hp: 15, w: 3, time: 7 }
+    ];
+
+    const staffList = [
+      { id: "s1", name: "Ученик слесаря", desc: "+5 ₽/сек и быстрее сборка", cost: 100, inc: 5 },
+      { id: "s2", name: "Опытный механик", desc: "+20 ₽/сек и быстрее сборка", cost: 400, inc: 20 },
+      { id: "s3", name: "Тюнинг-ателье", desc: "+75 ₽/сек и быстрее сборка", cost: 1500, inc: 75 }
+    ];
+
+    const tasks = [
+      { id: "t1", name: "Первая кровь", desc: "Выиграй 1 заезд", reward: 150, check: s => st.wins >= 1 },
+      { id: "t2", name: "Уличный гонщик", desc: "Выиграй 5 заездов", reward: 600, check: s => st.wins >= 5 },
+      { id: "t3", name: "Под капотом", desc: "Разгони машину до 200 л.с.", reward: 500, check: s => s.hp >= 200 },
+      { id: "t4", name: "Бригада в сборе", desc: "Найми 3 сотрудников", reward: 800, check: s => (st.staff.s1 + st.staff.s2 + st.staff.s3) >= 3 },
+      { id: "t5", name: "Король трассы", desc: "Разгони машину до 500 л.с.", reward: 2500, check: s => s.hp >= 500 }
+    ];
+
+    const paints = [
+      { name: "Синий", hex: "#3b82f6" }, { name: "Красный", hex: "#ef4444" }, { name: "Золотой", hex: "#f59e0b" },
+      { name: "Неон", hex: "#10b981" }, { name: "Фиолет", hex: "#8b5cf6" }, { name: "Белый", hex: "#e2e8f0" }
+    ];
+
+    const cars = [
+      { min: 0, icon: "🚗", name: "Ржавая классика" },
+      { min: 140, icon: "🚙", name: "Уличный седан" },
+      { min: 300, icon: "🏎️", name: "Дрифт-корч" },
+      { min: 550, icon: "🚀", name: "Гиперкар" }
+    ];
+
+    const $ = id => document.getElementById(id);
+
+    function beep(f, t = "sine", d = 0.12) {
+      if (!snd) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = t; o.frequency.value = f; g.gain.value = 0.08;
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + d);
+      } catch (e) {}
+    }
+
+    function stats() {
+      let rawHp = 65, w = 10, inc = 0;
+      parts.forEach(p => { rawHp += st.parts[p.id] * p.hp; w += st.parts[p.id] * p.w; });
+      staffList.forEach(s => { inc += st.staff[s.id] * s.inc; });
+      const staffTotal = st.staff.s1 + st.staff.s2 + st.staff.s3;
+      const speedMult = 1 + staffTotal * 0.15;
+      const hp = st.cond < 40 ? Math.floor(rawHp * 0.7) : rawHp;
+      const repCost = Math.max(15, Math.floor((100 - st.cond) * (1.5 / (1 + staffTotal * 0.1))));
+      return { hp, rawHp, w, inc, bet: Math.floor(hp * 0.8), nosPower: 3 + st.parts.nos * 1.2, speedMult, repCost };
+    }
+
+    function save() { localStorage.setItem("garage_v3", JSON.stringify(st)); }
+
+    function render() {
+      const s = stats();
+      const now = Date.now();
+      $("money").textContent = `${Math.floor(st.money)} ₽`;
+      $("income").textContent = `+${s.inc} ₽/с`;
+      $("hp").textContent = st.cond < 40 ? `${s.hp} л.с. (⚠️)` : `${s.hp} л.с.`;
+      $("work-val").textContent = s.w;
+      $("bet-val").textContent = s.bet;
+
+      $("cond-txt").textContent = `${st.cond}%`;
+      $("cond-fill").style.width = `${st.cond}%`;
+      $("cond-fill").style.background = st.cond > 60 ? "#10b981" : st.cond > 35 ? "#f59e0b" : "#ef4444";
+      if (st.cond < 100) {
+        $("repair-btn").classList.remove("hidden");
+        $("repair-btn").textContent = `Чинка (${s.repCost} ₽)`;
+      } else {
+        $("repair-btn").classList.add("hidden");
+      }
+
+      const car = cars.slice().reverse().find(c => s.rawHp >= c.min);
+      $("car-icon").textContent = car.icon;
+      $("p-car").textContent = car.icon;
+      $("car-name").textContent = car.name;
+      $("garage-box").style.borderColor = st.color;
+
+      const hasReadyTask = tasks.some(t => !st.claimed.includes(t.id) && t.check(s));
+      $("tab-tasks").innerHTML = hasReadyTask ? '🏆 Задачи<span class="dot"></span>' : '🏆 Задачи';
+
+      const box = $("list-box");
+      box.innerHTML = "";
+
+      if (tab === "parts") {
+        parts.forEach(p => {
+          const lvl = st.parts[p.id];
+          const cost = Math.floor(p.cost * Math.pow(1.45, lvl));
+          const instTime = Math.max(2, Math.round((p.time + lvl * 2) / s.speedMult));
+          const end = st.timers[p.id] || 0;
+          const left = Math.ceil((end - now) / 1000);
+          const el = document.createElement("div");
+          el.className = "item";
+
+          if (left > 0) {
+            el.innerHTML = `<div><b>${p.name} (Ур. ${lvl} → ${lvl + 1})</b><span>Идёт установка в гараже...</span></div><button class="buy busy" disabled>⏳ ${left}с</button>`;
+          } else {
+            el.innerHTML = `<div><b>${p.name} (Ур. ${lvl})</b><span>${p.desc} • ⏱ ${instTime}с</span></div><button class="buy" ${st.money < cost ? "disabled" : ""}>${cost} ₽</button>`;
+            el.querySelector("button").onclick = () => {
+              if (st.money >= cost) {
+                st.money -= cost;
+                st.timers[p.id] = Date.now() + instTime * 1000;
+                $("log").textContent = `Ставим ${p.name} (${instTime} сек)...`;
+                beep(500); save(); render();
+              }
+            };
+          }
+          box.appendChild(el);
+        });
+      } else if (tab === "staff") {
+        staffList.forEach(m => {
+          const cnt = st.staff[m.id];
+          const cost = Math.floor(m.cost * Math.pow(1.5, cnt));
+          const el = document.createElement("div");
+          el.className = "item";
+          el.innerHTML = `<div><b>${m.name} (${cnt} шт.)</b><span>${m.desc}</span></div><button class="buy" ${st.money < cost ? "disabled" : ""}>${cost} ₽</button>`;
+          el.querySelector("button").onclick = () => {
+            if (st.money >= cost) {
+              st.money -= cost; st.staff[m.id]++;
+              $("log").textContent = `Нанят: ${m.name}! Сборка быстрее!`;
+              beep(700); save(); render();
+            }
+          };
+          box.appendChild(el);
+        });
+      } else if (tab === "tasks") {
+        tasks.forEach(t => {
+          const done = st.claimed.includes(t.id);
+          const ready = !done && t.check(s);
+          const el = document.createElement("div");
+          el.className = "item";
+          el.innerHTML = `<div><b>${t.name}</b><span>${t.desc} (+${t.reward} ₽)</span></div><button class="buy" ${!ready ? "disabled" : ""}>${done ? "Готово" : ready ? "Забрать" : "В пути"}</button>`;
+          if (ready) {
+            el.querySelector("button").onclick = () => {
+              st.money += t.reward; st.claimed.push(t.id);
+              $("log").textContent = `🎉 Награда получена: +${t.reward} ₽!`;
+              beep(850); save(); render();
+            };
+          }
+          box.appendChild(el);
+        });
+      } else {
+        const grid = document.createElement("div");
+        grid.className = "colors";
+        paints.forEach(c => {
+          const b = document.createElement("button");
+          b.className = "color-btn";
+          b.style.background = c.hex;
+          b.style.color = c.hex === "#e2e8f0" ? "#0f172a" : "#fff";
+          b.textContent = c.name;
+          b.onclick = () => { st.color = c.hex; $("log").textContent = `Цвет: ${c.name}`; beep(500); save(); render(); };
+          grid.appendChild(b);
+        });
+        box.appendChild(grid);
+      }
+    }
+
+    $("repair-btn").onclick = () => {
+      const s = stats();
+      if (st.money >= s.repCost) {
+        st.money -= s.repCost; st.cond = 100;
+        $("log").textContent = "🔧 Машина полностью отремонтирована!";
+        beep(650); save(); render();
+      } else {
+        $("log").textContent = `Не хватает на ремонт (${s.repCost} ₽)!`;
+      }
+    };
+
+    $("work-btn").onclick = () => {
+      st.money += stats().w;
+      $("car-icon").style.transform = "scale(1.15)";
+      setTimeout(() => $("car-icon").style.transform = "scale(1)", 90);
+      beep(420, "sine", 0.06);
+      save(); render();
+    };
+
+    $("race-btn").onclick = () => {
+      const s = stats();
+      if (racing) return;
+      if (st.cond <= 10) { $("log").textContent = "⚠️ Машина дымит! Сначала почини её!"; beep(150, "sawtooth"); return; }
+      if (st.money < s.bet) { $("log").textContent = `Нужно ${s.bet} ₽ для ставки!`; beep(150, "sawtooth"); return; }
+
+      racing = true; pPos = 0; ePos = 0;
+      const eHp = Math.floor(s.hp * (0.85 + Math.random() * 0.35));
+      $("e-tag").textContent = `СОПЕРНИК (${eHp} л.с.)`;
+      $("garage-box").classList.add("hidden");
+      $("main-actions").classList.add("hidden");
+      $("track-box").classList.remove("hidden");
+
+      raceTimer = setInterval(() => {
+        pPos += 1.2 + (s.hp / 250);
+        ePos += 1.2 + (eHp / 245);
+        $("p-car").style.left = Math.min(pPos, 85) + "%";
+        $("e-car").style.left = Math.min(ePos, 85) + "%";
+
+        if (pPos >= 85 || ePos >= 85) {
+          clearInterval(raceTimer);
+          racing = false;
+          $("track-box").classList.add("hidden");
+          $("garage-box").classList.remove("hidden");
+          $("main-actions").classList.remove("hidden");
+
+          const wear = 10 + Math.floor(Math.random() * 12);
+          st.cond = Math.max(0, st.cond - wear);
+
+          if (pPos >= ePos) {
+            st.money += s.bet; st.wins++;
+            $("log").textContent = `🏆 Победа (+${s.bet * 2} ₽)! Износ: −${wear}%`;
+            beep(800, "sine", 0.2);
+            if (navigator.vibrate) navigator.vibrate(100);
+          } else {
+            st.money -= s.bet;
+            $("log").textContent = `💨 Проигрыш (−${s.bet} ₽). Износ: −${wear}%`;
+            beep(140, "sawtooth", 0.25);
+          }
+          save(); render();
+        }
+      }, 60);
+    };
+
+    $("nitro-btn").onclick = () => {
+      if (!racing) return;
+      pPos += stats().nosPower;
+      $("p-car").style.left = Math.min(pPos, 85) + "%";
+      beep(300 + pPos * 5, "triangle", 0.08);
+    };
+
+    document.querySelectorAll(".tab").forEach(t => {
+      t.onclick = () => {
+        tab = t.dataset.tab;
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        render();
+      };
+    });
+
+    $("snd-btn").onclick = () => { snd = !snd; $("snd-btn").textContent = snd ? "🔊" : "🔇"; };
+
+    $("reset-btn").onclick = () => {
+      st = JSON.parse(JSON.stringify(def));
+      $("log").textContent = "Прогресс сброшен.";
+      save(); render();
+    };
+
+    setInterval(() => {
+      const now = Date.now();
+      let changed = false;
+      Object.keys(st.timers).forEach(id => {
+        if (st.timers[id] && now >= st.timers[id]) {
+          delete st.timers[id];
+          st.parts[id]++;
+          const p = parts.find(x => x.id === id);
+          $("log").textContent = `✅ Деталь «${p.name}» установлена!`;
+          beep(750);
+          changed = true;
+        }
+      });
+      const inc = stats().inc;
+      if (inc > 0 && !racing) { st.money += inc; changed = true; }
+      if (changed || Object.keys(st.timers).length > 0) { save(); render(); }
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
