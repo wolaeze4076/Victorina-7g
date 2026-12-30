@@ -23,9 +23,23 @@
       padding: 24px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .app-title { font-size: 22px; font-weight: 800; }
+    .icon-btn {
+      background: #334155; border: none; color: #f8fafc;
+      width: 38px; height: 38px; border-radius: 12px; font-size: 18px; cursor: pointer;
+    }
+    .label { color: #94a3b8; font-size: 13px; font-weight: 600; margin: 14px 0 8px; display: block; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: #334155; color: #cbd5e1; border: 2px solid transparent;
+      padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: rgba(99, 102, 241, 0.25); border-color: #6366f1; color: #a5b4fc; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
     .badge { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; padding: 6px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
-    .counter { color: #94a3b8; font-size: 14px; font-weight: 600; }
+    .combo-badge { background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 6px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+    .counter { color: #94a3b8; font-size: 14px; font-weight: 600; margin-left: auto; }
     .progress-bar { width: 100%; height: 6px; background: #334155; border-radius: 99px; overflow: hidden; margin-bottom: 24px; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #ec4899); transition: width 0.3s; }
     .question { font-size: 20px; line-height: 1.4; margin-bottom: 20px; font-weight: 700; }
@@ -33,44 +47,155 @@
     .option-btn { background: #334155; color: #f8fafc; border: 2px solid transparent; border-radius: 14px; padding: 14px 16px; font-size: 16px; text-align: left; cursor: pointer; }
     .option-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #6ee7b7; }
     .option-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
-    .next-btn, .restart-btn { width: 100%; margin-top: 20px; padding: 15px; border: none; border-radius: 14px; background: linear-gradient(90deg, #6366f1, #8b5cf6); color: white; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .main-btn { width: 100%; margin-top: 22px; padding: 15px; border: none; border-radius: 14px; background: linear-gradient(90deg, #6366f1, #8b5cf6); color: white; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .secondary-btn { width: 100%; margin-top: 10px; padding: 13px; border: none; border-radius: 14px; background: #334155; color: #cbd5e1; font-size: 15px; font-weight: 600; cursor: pointer; }
     .result-screen { text-align: center; padding: 10px 0; }
     .trophy { font-size: 54px; margin-bottom: 12px; }
-    .score-text { font-size: 18px; color: #cbd5e1; margin: 12px 0 8px; }
+    .score-text { font-size: 18px; color: #cbd5e1; margin: 12px 0 6px; }
+    .points-text { font-size: 22px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
     .rank-text { font-size: 15px; color: #a5b4fc; margin-bottom: 10px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="header">
-      <div class="badge" id="subject">Предмет</div>
-      <div class="counter" id="progress">1 / 2</div>
-    </div>
-    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div id="start-screen">
+      <div class="top-bar">
+        <div class="app-title">🎓 Мега-квиз 7 класс</div>
+        <button class="icon-btn" id="sound-btn" title="Звук">🔊</button>
+      </div>
 
-    <div id="quiz-screen">
+      <span class="label">1. Выбери предмет:</span>
+      <div class="chips" id="subject-chips"></div>
+
+      <span class="label">2. Длина игры:</span>
+      <div class="chips" id="count-chips">
+        <button class="chip active" data-count="10">Блиц (10)</button>
+        <button class="chip" data-count="20">Стандарт (20)</button>
+        <button class="chip" data-count="0">Все вопросы</button>
+      </div>
+
+      <button class="main-btn" id="start-btn">Начать игру 🚀</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="header">
+        <div class="badge" id="subject">Предмет</div>
+        <div class="combo-badge hidden" id="combo-badge">🔥 x2</div>
+        <div class="counter" id="progress">1 / 10</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
       <h2 class="question" id="question-text">Загрузка...</h2>
       <div class="options" id="options-container"></div>
-      <button class="next-btn hidden" id="next-btn">Дальше →</button>
+      <button class="main-btn hidden" id="next-btn">Дальше →</button>
     </div>
 
     <div class="result-screen hidden" id="result-screen">
       <div class="trophy">🏆</div>
-      <h2>Квиз пройден!</h2>
+      <h2>Раунд завершён!</h2>
       <p class="score-text" id="score-text"></p>
+      <p class="points-text" id="points-text"></p>
       <p class="rank-text" id="rank-text"></p>
-      <button class="restart-btn" id="restart-btn">Сыграть ещё раз</button>
+      <button class="main-btn" id="restart-btn">Сыграть ещё раз</button>
+      <button class="secondary-btn" id="menu-btn">В главное меню</button>
     </div>
   </div>
 
   <script>
-    const questions = [
+      const questions = [
       { subject: "Физика", question: "Что было первым", options: ["Яйцо", "Курица", "Мжге", "Адольф"], answer: 0 }, // ← вот эта запятая
       { subject: "История", question: "Найдан гей?", options: ["Это риторический вопрос!"], answer: 0 },
       { subject: "Алгебра", question: "Чему равно x² · x⁵?", options: ["x⁷", "x¹⁰", "2x⁷", "x³"], answer: 0 },
-      { subject: "Физика", question: "В чём измеряется сила?", options: ["Джоуль", "Паскаль", "Ньютон", "Ватт"], answer: 2 }
+      { subject: "Физика", question: "В чём измеряется сила?", options: ["Джоуль", "Паскаль", "Ньютон", "Ватт"], answer: 2 },
+        { subject: "Биология", question: "Как называется наука, изучающая животных?", options: ["Ботаника", "Зоология", "Микология", "Анатомия"], answer: 1 },
+  { subject: "Биология", question: "К какой группе относятся амёба обыкновенная и инфузория-туфелька?", options: ["Одноклеточные (простейшие)", "Кишечнополостные", "Моллюски", "Членистоногие"], answer: 0 },
+  { subject: "Биология", question: "Сколько ходильных ног у представителей класса Насекомые?", options: ["4", "8", "6", "10"], answer: 2 },
+  { subject: "Биология", question: "Сколько ног у пауков (класса Паукообразные)?", options: ["6", "10", "12", "8"], answer: 3 },
+  { subject: "Биология", question: "Какой орган дыхания характерен для большинства рыб?", options: ["Жабры", "Лёгкие", "Трахеи", "Кожа"], answer: 0 },
+  { subject: "Биология", question: "Сколько камер имеет сердце у птиц и млекопитающих?", options: ["Три", "Четыре", "Две", "Пять"], answer: 1 },
+  { subject: "Биология", question: "К какому классу позвоночных относится лягушка?", options: ["Пресмыкающиеся", "Рыбы", "Земноводные (амфибии)", "Млекопитающие"], answer: 2 },
+  { subject: "Биология", question: "Какая птица является самой крупной из ныне живущих на Земле?", options: ["Пингвин", "Беркут", "Альбатрос", "Африканский страус"], answer: 3 },
+  { subject: "Биология", question: "Какое животное является самым крупным млекопитающим на планете?", options: ["Синий кит", "Африканский слон", "Белый медведь", "Кашалот"], answer: 0 },
+  { subject: "Биология", question: "Развитие «яйцо → личинка → куколка → взрослая особь» называется...", options: ["Прямым развитием", "Полным превращением", "Неполным превращением", "Почкованием"], answer: 1 },
+  { subject: "Биология", question: "Какой орган помогает костным рыбам регулировать глубину погружения?", options: ["Боковая линия", "Жаберная крышка", "Плавательный пузырь", "Хвостовой плавник"], answer: 2 },
+  { subject: "Биология", question: "К какому отряду млекопитающих относятся летучие мыши?", options: ["Грызуны", "Насекомоядные", "Приматы", "Рукокрылые"], answer: 3 },
+  { subject: "Биология", question: "Чем покрыто тело пресмыкающихся (рептилий)?", options: ["Роговыми чешуйками или щитками", "Влажной голой кожей", "Перьями", "Шерстью"], answer: 0 },
+  { subject: "Биология", question: "Кто ввёл в науку двойные латинские названия видов?", options: ["Чарльз Дарвин", "Карл Линней", "Луи Пастер", "Иван Павлов"], answer: 1 },
+  { subject: "Биология", question: "Какие два организма в симбиозе образуют тело лишайника?", options: ["Мох и папоротник", "Бактерия и вирус", "Гриб и водоросль", "Водоросль и мох"], answer: 2 },
+
+  { subject: "География", question: "Какой материк является самым влажным на Земле?", options: ["Африка", "Евразия", "Южная Америка", "Австралия"], answer: 2 },
+  { subject: "География", question: "Какой материк является самым жарким на Земле?", options: ["Африка", "Южная Америка", "Австралия", "Северная Америка"], answer: 0 },
+  { subject: "География", question: "Какой материк является самым сухим на Земле?", options: ["Африка", "Антарктида", "Южная Америка", "Австралия"], answer: 3 },
+  { subject: "География", question: "Какой океан является самым большим и глубоким?", options: ["Атлантический", "Тихий", "Индийский", "Северный Ледовитый"], answer: 1 },
+  { subject: "География", question: "Как называется самая длинная горная цепь на суше (в Южной Америке)?", options: ["Анды", "Кордильеры", "Гималаи", "Альпы"], answer: 0 },
+  { subject: "География", question: "Какая река является самой полноводной в мире?", options: ["Нил", "Миссисипи", "Амазонка", "Енисей"], answer: 2 },
+  { subject: "География", question: "Какая пустыня является самой большой жаркой пустыней на Земле?", options: ["Гоби", "Атакама", "Каракумы", "Сахара"], answer: 3 },
+  { subject: "География", question: "Какой пролив разделяет Евразию и Северную Америку?", options: ["Гибралтарский", "Берингов", "Дрейка", "Магелланов"], answer: 1 },
+  { subject: "География", question: "На каком материке в дикой природе обитают кенгуру и коалы?", options: ["Австралия", "Африка", "Южная Америка", "Евразия"], answer: 0 },
+  { subject: "География", question: "Как называется высочайшая горная вершина Земли (8848 м)?", options: ["Эльбрус", "Килиманджаро", "Джомолунгма (Эверест)", "Аконкагуа"], answer: 2 },
+  { subject: "География", question: "Какой материк не принадлежит ни одному государству?", options: ["Австралия", "Гренландия", "Евразия", "Антарктида"], answer: 3 },
+  { subject: "География", question: "Как называется самое глубокое озеро в мире?", options: ["Виктория", "Байкал", "Каспийское море", "Танганьика"], answer: 1 },
+  { subject: "География", question: "Какое тёплое течение согревает климат Западной Европы?", options: ["Гольфстрим", "Течение Западных Ветров", "Перуанское", "Лабрадорское"], answer: 0 },
+  { subject: "География", question: "В какой природной зоне Африки обитают жирафы, зебры и львы?", options: ["Экваториальные леса", "Пустыни", "Саванны и редколесья", "Жестколистные леса"], answer: 2 },
+  { subject: "География", question: "Какой канал соединяет Средиземное и Красное моря?", options: ["Панамский", "Кильский", "Волго-Донской", "Суэцкий"], answer: 3 },
+
+  { subject: "Русский язык", question: "На какие вопросы отвечает деепричастие?", options: ["Какой? Чей?", "Что делая? Что сделав?", "Кто? Что?", "Где? Куда?"], answer: 1 },
+  { subject: "Русский язык", question: "Какая часть речи обозначает признак предмета по действию?", options: ["Причастие", "Деепричастие", "Наречие", "Числительное"], answer: 0 },
+  { subject: "Русский язык", question: "Какая часть речи отвечает на вопросы «где?», «когда?», «как?» и не изменяется?", options: ["Прилагательное", "Причастие", "Наречие", "Междометие"], answer: 2 },
+  { subject: "Русский язык", question: "К какой группе частей речи относятся предлог, союз и частица?", options: ["Самостоятельные", "Междометия", "Неизменяемые", "Служебные"], answer: 3 },
+  { subject: "Русский язык", question: "Как выделяется деепричастный оборот на письме?", options: ["Запятыми", "Кавычками", "Тире с двух сторон", "Не выделяется"], answer: 0 },
+  { subject: "Русский язык", question: "Когда причастный оборот обязательно выделяется запятыми?", options: ["Перед определяемым словом", "После определяемого слова", "Только в начале фразы", "Никогда"], answer: 1 },
+  { subject: "Русский язык", question: "Сколько букв Н пишется в слове-исключении «стеклянный»?", options: ["Одна (н)", "Ни одной", "Две (нн)", "Зависит от текста"], answer: 2 },
+  { subject: "Русский язык", question: "Как пишется «НЕ» с деепричастиями, которые употребляются без «НЕ»?", options: ["Слитно", "Через дефис", "В кавычках", "Раздельно"], answer: 3 },
+  { subject: "Русский язык", question: "Укажите производный предлог из списка:", options: ["В течение", "Перед", "Через", "Около"], answer: 0 },
+  { subject: "Русский язык", question: "Какой знак ставится в конце побудительного восклицательного предложения?", options: ["Точка (.)", "Восклицательный знак (!)", "Вопросительный знак (?)", "Многоточие (...)"], answer: 1 },
+
+  { subject: "English", question: "Выбери правильный вариант: «Yesterday at 5 PM I ___ my homework.»", options: ["did", "was doing", "do", "have done"], answer: 1 },
+  { subject: "English", question: "Как переводится на русский английское слово «library»?", options: ["Книжный магазин", "Тетрадь", "Библиотека", "Учебник"], answer: 2 },
+  { subject: "English", question: "Выбери правильную форму глагола: «She ___ to London twice.»", options: ["has been", "was", "is going", "have been"], answer: 0 },
+  { subject: "English", question: "Какое из этих слов является неисчисляемым существительным?", options: ["apple", "book", "friend", "information"], answer: 3 },
+  { subject: "English", question: "Выбери правильный предлог: «I am interested ___ programming.»", options: ["on", "in", "at", "for"], answer: 1 },
+
+  { subject: "Информатика", question: "Сколько бит содержится в одном байте?", options: ["4 бита", "10 бит", "8 бит", "16 бит"], answer: 2 },
+  { subject: "Информатика", question: "Сколько байт в одном килобайте (по двоичной системе)?", options: ["1024 байта", "1000 байт", "512 байт", "2048 байт"], answer: 0 },
+  { subject: "Информатика", question: "Какое устройство отвечает за выполнение вычислений в ПК?", options: ["Жёсткий диск", "Оперативная память", "Видеокарта", "Процессор (ЦП)"], answer: 3 },
+  { subject: "Информатика", question: "Какая система счисления используется в компьютерах?", options: ["Десятичная", "Двоичная (0 и 1)", "Восьмеричная", "Шестнадцатеричная"], answer: 1 },
+  { subject: "Информатика", question: "Какое расширение имеют файлы с разметкой веб-страниц?", options: [".css", ".exe", ".html", ".mp3"], answer: 2 }
     ];
+
+    let soundOn = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === "ok") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+          if (navigator.vibrate) navigator.vibrate(120);
+        }
+      } catch (e) {}
+    }
 
     function shuffle(arr) {
       const a = arr.slice();
@@ -81,18 +206,53 @@
       return a;
     }
 
-    let list = new Array(), idx = 0, score = 0, locked = false;
     const $ = id => document.getElementById(id);
+    let selectedSubject = "Все";
+    let selectedCount = 10;
+    let list = new Array(), idx = 0, correctCount = 0, points = 0, streak = 0, maxStreak = 0, locked = false;
 
-    function start() {
-      list = shuffle(questions);
-      idx = 0; score = 0;
-      $("result-screen").classList.add("hidden");
-      $("quiz-screen").classList.remove("hidden");
-      show();
+    function initMenu() {
+      const subjects = ["Все", ...new Set(questions.map(q => q.subject))];
+      $("subject-chips").innerHTML = "";
+      subjects.forEach(sub => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (sub === selectedSubject ? " active" : "");
+        btn.textContent = sub;
+        btn.onclick = () => {
+          selectedSubject = sub;
+          document.querySelectorAll("#subject-chips .chip").forEach(c => c.classList.remove("active"));
+          btn.classList.add("active");
+        };
+        $("subject-chips").appendChild(btn);
+      });
+
+      document.querySelectorAll("#count-chips .chip").forEach(btn => {
+        btn.onclick = () => {
+          selectedCount = Number(btn.dataset.count);
+          document.querySelectorAll("#count-chips .chip").forEach(c => c.classList.remove("active"));
+          btn.classList.add("active");
+        };
+      });
     }
 
-    function show() {
+    $("sound-btn").onclick = () => {
+      soundOn = !soundOn;
+      $("sound-btn").textContent = soundOn ? "🔊" : "🔇";
+    };
+
+    function startGame() {
+      let pool = selectedSubject === "Все" ? questions : questions.filter(q => q.subject === selectedSubject);
+      pool = shuffle(pool);
+      list = selectedCount > 0 ? pool.slice(0, selectedCount) : pool;
+      idx = 0; correctCount = 0; points = 0; streak = 0; maxStreak = 0;
+
+      $("start-screen").classList.add("hidden");
+      $("result-screen").classList.add("hidden");
+      $("quiz-screen").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
       locked = false;
       $("next-btn").classList.add("hidden");
       const q = list[idx];
@@ -100,6 +260,14 @@
       $("progress").textContent = `${idx + 1} / ${list.length}`;
       $("progress-fill").style.width = `${(idx / list.length) * 100}%`;
       $("question-text").textContent = q.question;
+
+      const mult = streak >= 5 ? 3 : streak >= 3 ? 2 : 1;
+      if (mult > 1) {
+        $("combo-badge").textContent = `🔥 x${mult} (серия ${streak})`;
+        $("combo-badge").classList.remove("hidden");
+      } else {
+        $("combo-badge").classList.add("hidden");
+      }
 
       const opts = shuffle(q.options.map((t, i) => ({ t, ok: i === q.answer })));
       $("options-container").innerHTML = "";
@@ -111,9 +279,18 @@
         b.onclick = () => {
           if (locked) return;
           locked = true;
-          if (o.ok) { score++; b.classList.add("correct"); }
-          else {
+          if (o.ok) {
+            correctCount++;
+            streak++;
+            if (streak > maxStreak) maxStreak = streak;
+            const bonus = streak >= 5 ? 30 : streak >= 3 ? 20 : 10;
+            points += bonus;
+            b.classList.add("correct");
+            playTone("ok");
+          } else {
+            streak = 0;
             b.classList.add("wrong");
+            playTone("bad");
             document.querySelectorAll(".option-btn").forEach(x => {
               if (x.dataset.ok === "true") x.classList.add("correct");
             });
@@ -126,20 +303,27 @@
 
     $("next-btn").onclick = () => {
       idx++;
-      idx < list.length ? show() : end();
+      idx < list.length ? showQuestion() : showEnd();
     };
 
-    function end() {
+    function showEnd() {
       $("progress-fill").style.width = "100%";
       $("quiz-screen").classList.add("hidden");
       $("result-screen").classList.remove("hidden");
-      const p = Math.round((score / list.length) * 100);
-      $("score-text").textContent = `Правильных ответов: ${score} из ${list.length} (${p}%)`;
+      const p = Math.round((correctCount / list.length) * 100);
+      $("score-text").textContent = `Верно: ${correctCount} из ${list.length} (${p}%) • Макс. серия: ${maxStreak}`;
+      $("points-text").textContent = `Набрано очков: ${points} ⭐`;
       $("rank-text").textContent = p >= 90 ? "Легенда 7 класса! 🔥" : p >= 75 ? "Твёрдая пятёрка! ⭐" : p >= 50 ? "Хороший результат! 👍" : "Стоит повторить параграфы!";
     }
 
-    $("restart-btn").onclick = start;
-    start();
+    $("start-btn").onclick = startGame;
+    $("restart-btn").onclick = startGame;
+    $("menu-btn").onclick = () => {
+      $("result-screen").classList.add("hidden");
+      $("start-screen").classList.remove("hidden");
+    };
+
+    initMenu();
   </script>
 </body>
 </html>
